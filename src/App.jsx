@@ -1,122 +1,72 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useMemo, useState } from "react";
+import { Header } from "./components/Header";
+import { TaskForm } from "./components/TaskForm";
+import { TaskFilters } from "./components/TaskFilters";
+import { useLocalStorage } from "./hooks/useLocalStorage";
+import { filterTasks, getTaskStats, formatDueDate } from "./utils/taskHelpers";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [tasks, setTasks] = useLocalStorage("tm_tasks_v1", []);
+  const [filters, setFilters] = useState({
+    status: "all",
+    priority: "all",
+    query: "",
+  });
+
+  function handleAddTask(newTask) {
+    setTasks((prev) => [newTask, ...prev]);
+  }
+
+  const stats = useMemo(() => getTaskStats(tasks), [tasks]);
+  const visibleTasks = useMemo(
+    () => filterTasks(tasks, filters),
+    [tasks, filters]
+  );
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-slate-50 py-8 text-slate-900">
+      <main className="mx-auto max-w-5xl space-y-5 px-4">
+        <Header stats={stats} />
+        <TaskForm onAddTask={handleAddTask} />
+        <TaskFilters filters={filters} onChange={setFilters} />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
+        {/* Temporary Phase 3 debug preview (replaced by TaskList in Phase 4) */}
+        <section className="rounded-xl border border-dashed border-slate-300 bg-white p-4">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Phase 3 State Preview ({visibleTasks.length} shown)</span>
+            <button
+              type="button"
+              onClick={() => setTasks([])}
+              className="text-rose-600 hover:underline"
+            >
+              Clear tasks
+            </button>
+          </div>
+          <ul className="space-y-2 text-sm">
+            {visibleTasks.map((task) => (
+              <li
+                key={task.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
+              >
+                <div>
+                  <span className="font-medium">{task.title}</span>
+                  {task.description && (
+                    <span className="ml-2 text-slate-500">
+                      — {task.description}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="rounded bg-white px-2 py-0.5 ring-1 ring-slate-200">
+                    {task.priority}
+                  </span>
+                  {task.dueDate && <span>{formatDueDate(task.dueDate)}</span>}
+                </div>
+              </li>
+            ))}
           </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        </section>
+      </main>
+    </div>
+  );
 }
-
-export default App
