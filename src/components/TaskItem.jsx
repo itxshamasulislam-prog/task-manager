@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatDueDate } from "../utils/taskHelpers";
 
 const PRIORITY_STYLES = {
@@ -7,22 +7,33 @@ const PRIORITY_STYLES = {
   low: "border-emerald-200 bg-emerald-50 text-emerald-700",
 };
 
-export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState({
+const STATUS_STYLES = {
+  completed: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  active: "border-sky-200 bg-sky-50 text-sky-700",
+};
+
+function getDraftFromTask(task) {
+  return {
     title: task.title,
     description: task.description || "",
     priority: task.priority || "medium",
+    status: task.completed ? "completed" : "active",
     dueDate: task.dueDate || "",
-  });
+  };
+}
+
+export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState(() => getDraftFromTask(task));
+
+  useEffect(() => {
+    if (!isEditing) {
+      setDraft(getDraftFromTask(task));
+    }
+  }, [task, isEditing]);
 
   function startEditing() {
-    setDraft({
-      title: task.title,
-      description: task.description || "",
-      priority: task.priority || "medium",
-      dueDate: task.dueDate || "",
-    });
+    setDraft(getDraftFromTask(task));
     setIsEditing(true);
   }
 
@@ -31,22 +42,21 @@ export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
     const trimmedTitle = draft.title.trim();
     if (!trimmedTitle) return;
 
+    const completed = draft.status === "completed";
+
     onUpdate(task.id, {
       title: trimmedTitle,
       description: draft.description.trim(),
       priority: draft.priority,
+      status: draft.status,
+      completed,
       dueDate: draft.dueDate,
     });
     setIsEditing(false);
   }
 
   function handleCancel() {
-    setDraft({
-      title: task.title,
-      description: task.description || "",
-      priority: task.priority || "medium",
-      dueDate: task.dueDate || "",
-    });
+    setDraft(getDraftFromTask(task));
     setIsEditing(false);
   }
 
@@ -60,6 +70,9 @@ export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
     PRIORITY_STYLES[task.priority] ||
     "border-slate-200 bg-slate-100 text-slate-700";
 
+  const currentStatus = task.completed ? "completed" : "active";
+  const statusStyle = STATUS_STYLES[currentStatus];
+
   return (
     <li
       className={`rounded-xl border bg-white p-4 shadow-2xs transition ${
@@ -71,7 +84,7 @@ export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
       {isEditing ? (
         <form onSubmit={handleSave} onKeyDown={handleKeyDown} className="space-y-3">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-            <div className="sm:col-span-5">
+            <div className="sm:col-span-4">
               <label
                 htmlFor={`edit-title-${task.id}`}
                 className="mb-1 block text-xs font-medium text-slate-600"
@@ -128,6 +141,26 @@ export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
+              </select>
+            </div>
+
+            <div className="sm:col-span-1">
+              <label
+                htmlFor={`edit-status-${task.id}`}
+                className="mb-1 block text-xs font-medium text-slate-600"
+              >
+                Status
+              </label>
+              <select
+                id={`edit-status-${task.id}`}
+                value={draft.status}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, status: e.target.value }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
               </select>
             </div>
 
@@ -202,6 +235,12 @@ export function TaskItem({ task, onToggle, onUpdate, onDelete }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pl-7 sm:pl-0">
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${statusStyle}`}
+            >
+              {currentStatus}
+            </span>
+
             <span
               className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${badgeStyle}`}
             >
