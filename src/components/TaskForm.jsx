@@ -120,14 +120,24 @@ export function TaskForm({ onAddTask }) {
           />
         </div>
 
-        <div className="md:col-span-1">
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-          >
-            <span>+ Add Task</span>
-          </button>
-        </div>
+        <div className="md:col-span-2">
+  <button
+    type="submit"
+    className="group inline-flex h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-indigo-500/30 transition duration-150 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow active:translate-y-0 active:bg-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    <svg
+      className="h-4 w-4 transition-transform duration-150 group-hover:scale-110"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.25"
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+    </svg>
+    <span>Add Task</span>
+  </button>
+</div>
       </div>
     </form>
   );
